@@ -2,12 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>联系支持 - 盈科ESOP</title>
+  <title data-i18n="title">联系支持 - 盈科ESOP</title>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
     body{background:#f5f7fa;color:#333;line-height:1.6;-webkit-font-smoothing:antialiased}
     .wrap{max-width:600px;margin:0 auto;padding:40px 20px}
+    .lang-switcher{position:fixed;top:20px;right:20px;z-index:100}
+    .lang-btn{padding:8px 16px;background:#0071e3;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:500}
+    .lang-btn:hover{background:#0056b3}
     h1{font-size:24px;font-weight:600;margin-bottom:6px}
     .sub{font-size:14px;color:#8a8a8f;margin-bottom:28px}
     .card{background:#fff;border-radius:12px;padding:24px 20px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
@@ -24,38 +27,132 @@
   </style>
 </head>
 <body>
+  <!-- 语言切换按钮 -->
+  <div class="lang-switcher">
+    <button class="lang-btn" id="langToggle">EN</button>
+  </div>
+
   <div class="wrap">
-    <h1>提交问题</h1>
-    <p class="sub">我们会尽快通过邮件回复你</p>
+    <h1 data-i18n="submit_issue">提交问题</h1>
+    <p class="sub" data-i18n="subtitle">我们会尽快通过邮件回复你</p>
 
     <div class="card">
- 
       <form id="contactForm">
-        <label>邮箱（必填）</label>
-        <input type="email" name="email" placeholder="your@email.com" required>
+        <label data-i18n="email_label">邮箱（必填）</label>
+        <input type="email" name="email" data-i18n-placeholder="email_placeholder" placeholder="your@email.com" required>
 
-        <label>问题类型</label>
+        <label data-i18n="issue_type">问题类型</label>
         <select name="type" required>
-          <option value="" disabled selected>请选择</option>
-          <option value="login">登录/账号</option>
-          <option value="payment">支付/订阅</option>
-          <option value="bug">功能异常</option>
-          <option value="feature">功能建议</option>
-          <option value="other">其他</option>
+          <option value="" disabled selected data-i18n="select_option">请选择</option>
+          <option value="login" data-i18n="login_issue">登录/账号</option>
+          <option value="payment" data-i18n="payment_issue">支付/订阅</option>
+          <option value="bug" data-i18n="bug_issue">功能异常</option>
+          <option value="feature" data-i18n="feature_issue">功能建议</option>
+          <option value="other" data-i18n="other_issue">其他</option>
         </select>
 
-        <label>问题描述（必填）</label>
-        <textarea name="message" placeholder="请详细描述你遇到的问题或建议…" required></textarea>
+        <label data-i18n="description_label">问题描述（必填）</label>
+        <textarea name="message" data-i18n-placeholder="description_placeholder" placeholder="请详细描述你遇到的问题或建议…" required></textarea>
 
-        <button type="submit">发送</button>
+        <button type="submit" data-i18n="send_button">发送</button>
       </form>
     </div>
   </div>
 
   <!-- 成功提示 -->
-  <div id="toast">提交成功！</div>
+  <div id="toast" data-i18n="success_message">提交成功！</div>
 
   <script>
+    // 翻译数据
+    const translations = {
+      'zh-CN': {
+        'title': '联系支持 - 盈科ESOP',
+        'submit_issue': '提交问题',
+        'subtitle': '我们会尽快通过邮件回复你',
+        'email_label': '邮箱（必填）',
+        'email_placeholder': 'your@email.com',
+        'issue_type': '问题类型',
+        'select_option': '请选择',
+        'login_issue': '登录/账号',
+        'payment_issue': '支付/订阅',
+        'bug_issue': '功能异常',
+        'feature_issue': '功能建议',
+        'other_issue': '其他',
+        'description_label': '问题描述（必填）',
+        'description_placeholder': '请详细描述你遇到的问题或建议…',
+        'send_button': '发送',
+        'success_message': '提交成功！'
+      },
+      'en': {
+        'title': 'Contact Support - Yingke ESOP',
+        'submit_issue': 'Submit Issue',
+        'subtitle': 'We will reply to you via email as soon as possible',
+        'email_label': 'Email (required)',
+        'email_placeholder': 'your@email.com',
+        'issue_type': 'Issue Type',
+        'select_option': 'Please select',
+        'login_issue': 'Login/Account',
+        'payment_issue': 'Payment/Subscription',
+        'bug_issue': 'Function Bug',
+        'feature_issue': 'Feature Suggestion',
+        'other_issue': 'Other',
+        'description_label': 'Description (required)',
+        'description_placeholder': 'Please describe your issue or suggestion in detail...',
+        'send_button': 'Send',
+        'success_message': 'Submitted successfully!'
+      }
+    };
+
+    // 语言切换功能
+    let currentLang = localStorage.getItem('preferred_language') || 'zh-CN';
+    const langToggle = document.getElementById('langToggle');
+    
+    // 初始化语言
+    function initLanguage() {
+      updateLanguage(currentLang);
+      langToggle.textContent = currentLang === 'zh-CN' ? 'EN' : '中文';
+    }
+    
+    // 更新页面语言
+    function updateLanguage(lang) {
+      document.documentElement.lang = lang;
+      const elements = document.querySelectorAll('[data-i18n]');
+      
+      elements.forEach(element => {
+        const key = element.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) {
+          if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.tagName === 'SELECT' || element.tagName === 'OPTION') {
+            if (element.hasAttribute('data-i18n-placeholder')) {
+              element.placeholder = translations[lang][key];
+            } else {
+              element.textContent = translations[lang][key];
+            }
+          } else {
+            element.textContent = translations[lang][key];
+          }
+        }
+      });
+      
+      // 处理placeholder
+      const placeholderElements = document.querySelectorAll('[data-i18n-placeholder]');
+      placeholderElements.forEach(element => {
+        const key = element.getAttribute('data-i18n-placeholder');
+        if (translations[lang] && translations[lang][key]) {
+          element.placeholder = translations[lang][key];
+        }
+      });
+      
+      localStorage.setItem('preferred_language', lang);
+    }
+    
+    // 切换语言
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'zh-CN' ? 'en' : 'zh-CN';
+      updateLanguage(currentLang);
+      langToggle.textContent = currentLang === 'zh-CN' ? 'EN' : '中文';
+    });
+    
+    // 表单提交
     const form  = document.getElementById('contactForm');
     const toast = document.getElementById('toast');
 
@@ -66,6 +163,9 @@
         window.location.href = './index.html'; // ③ 1.5 秒后回主页
       }, 1500);
     });
+    
+    // 页面加载时初始化语言
+    document.addEventListener('DOMContentLoaded', initLanguage);
   </script>
 </body>
 </html>
